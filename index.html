@@ -383,7 +383,7 @@ function exportarPartilhado(){return{formato:'arquivo-partilhado',versao:1,orige
   sentido:d.sentido||null,financeiro:!!d.financeiro,estadoFinanceiro:d.financeiro?(d.estadoFinanceiro||'por-lancar'):null,pagoDeclarado:!!d.pagoDeclarado,
   entidade:d.entidade||'',entidadeId:d.entidadeId||'',nif:d.nif||'',papel:d.papel||'',numero:d.numero||'',data:d.data||'',dataVencimento:d.dataVencimento||'',
   base:d.base,iva:d.iva,total:d.total,processo:d.processo||'',obra:d.obra||'',colaborador:d.colaborador||'',descricao:d.descricao||'',hash:d.hash||'',arquivadoEm:d.arquivadoEm||'',
-  movimentoId:d.movimentoId||null,pendenteId:d.pendenteId||null,patrimonioId:d.patrimonioId||null,mes:d.mes||'',conta:d.conta||'',despesaId:d.despesaId||null,origem:d.origem||'entrada',ibanOrigem:d.ibanOrigem||'',ibanDestino:d.ibanDestino||'',referencia:d.referencia||'',entidadeNova:d.entidadeNova||null,copias:d.copias||[]}))};}
+  movimentoId:d.movimentoId||(d.movimentoIds&&d.movimentoIds[0])||null,movimentoIds:d.movimentoIds||[],pendenteId:d.pendenteId||null,patrimonioId:d.patrimonioId||null,mes:d.mes||'',conta:d.conta||'',despesaId:d.despesaId||null,origem:d.origem||'entrada',ibanOrigem:d.ibanOrigem||'',ibanDestino:d.ibanDestino||'',referencia:d.referencia||'',entidadeNova:d.entidadeNova||null,copias:d.copias||[]}))};}
 
 /* ---------- pastas e ficheiros (raiz = pasta do OneDrive da Processo K) ---------- */
 async function permissao(h,pedir){if(!h)return null;try{if(await h.queryPermission({mode:'readwrite'})==='granted')return h;if(pedir&&await h.requestPermission({mode:'readwrite'})==='granted')return h;}catch(e){}return null;}
