@@ -557,7 +557,9 @@ function totalDoTexto(t){const L=String(t||'').split('\n');let best=null;
   const vs=[...l.matchAll(/(\d{1,3}(?:[ .\u00a0]\d{3})*,\d{2}|\d+\.\d{2})(?!\d)/g)].map(m=>num(m[1].replace(/[ \u00a0]/g,'')));if(vs.length){const v=vs[vs.length-1];if(/a\s+pagar|total\s*(geral|documento|fatura|€|eur)|^\s*total\s*[:€]?|^\s*(montante|import[aâ]ncia|valor)(\s+(da\s+)?(transfer[eê]ncia|opera[cç][aã]o|transferido|pago))?\s*[:€]/i.test(l))return v;if(best===null)best=v;}}return best;}
 function numeroDoTexto(t){const m=/\b((?:FT|FR|FS|NC|ND|FAC|FAT|REC|RC|VFT|FA)\s?[A-Z0-9]*[\s\/.-]?\d{1,4}[\/-]\d{1,8})\b/.exec(t||'')||/(?:fatura|factura|recibo|documento)\s*(?:n\.?\s*[ºo°]?|n[uú]mero)\s*:?\s*([A-Z0-9][A-Z0-9 \/.-]{1,24}\d)/i.exec(t||'');return m?m[1].trim():'';}
 /* nomes que já chegam com o padrão do Ricardo: "02.12.2026 - Fatura N.º 4483 (1 025,38 €)" ou "02.12.2026_FAT_13537_1138,54€" */
-function doNome(n){const o={};const b=n.replace(/\.[^.]+$/,'');let m=/^(\d{2})\.(\d{2})\.(\d{4})/.exec(b)||/^(\d{4})[.-](\d{2})[.-](\d{2})/.exec(b);
+function doNome(n){const o={};let b=n.replace(/\.[^.]+$/,'');
+ /* ficheiros que a MODIFICA põe na entrada: DESPESA_/FATURA_/COMPROVATIVO_aaaa-mm-dd_hhmmss */
+ const mm=/^(DESPESA|FATURA|COMPROVATIVO)_(\d{4}-\d{2}-\d{2})/i.exec(b);if(mm){o.empresaSug='MODIFICA';if(/^COMPROVATIVO/i.test(mm[1]))o.tipo='Comprovativo de pagamento';else if(/^FATURA/i.test(mm[1]))o.tipo='Fatura';b=mm[2]+b.slice(mm[0].length);}let m=/^(\d{2})\.(\d{2})\.(\d{4})/.exec(b)||/^(\d{4})[.-](\d{2})[.-](\d{2})/.exec(b);
  if(m)o.data=m[1].length===4?m[1]+'-'+m[2]+'-'+m[3]:m[3]+'-'+m[2]+'-'+m[1];m=/\(?\s*(\d{1,3}(?:[ .]\d{3})*,\d{2})\s*€\s*\)?/.exec(b)||/_(\d+,\d{2})€/.exec(b);if(m)o.total=num(m[1].replace(/ /g,''));
  m=/N\.?\s*º\s*([A-Z0-9\/ -]*\d)/i.exec(b)||/_(?:FAT|FT|FR|REC)_([A-Z0-9-]+)/i.exec(b);if(m)o.numero=m[1].trim();
  for(const[rx,t]of REGRAS_TIPO)if(rx.test(b)){o.tipo=t;break;}if(/\bLev\.?\s*MB/i.test(b))o.tipo='Levantamento / depósito';if(/\bPag\.\s*(TSU|IRS|IVA|IRC|IUC|IES|PPC|Reten)/i.test(b))o.tipo='Guia / DUC (Estado)';return o;}
@@ -592,6 +594,7 @@ function classificar(texto,qr,nome,sc){const s={confianca:'baixa',motivos:[]};co
   Object.assign(s,{data:qr.data,numero:qr.numero,total:qr.total||null,iva:qr.iva||null,base:qr.base||null,atcud:qr.atcud});s.confianca=s.empresa?'alta':'média';}
  /* 3) texto */
  if(!s.tipo){for(const[rx,tp]of REGRAS_TIPO)if(rx.test(t)){s.tipo=tp;s.motivos.push('texto: '+tp.toLowerCase());break;}}
+ if(!s.empresa&&dn.empresaSug){s.empresa=dn.empresaSug;s.motivos.push('enviado pela aplicação MODIFICA');}
  if(!s.tipo&&dn.tipo){s.tipo=dn.tipo;s.motivos.push('nome do ficheiro');}
  if(!s.empresa){const nifs=[...new Set((t.match(/\b\d{9}\b/g)||[]).map(normNIF))];
   if(nifs.includes(NIF_PK)&&!nifs.includes(NIF_MOD))s.empresa='PROCESSO K';else if(nifs.includes(NIF_MOD)&&!nifs.includes(NIF_PK))s.empresa='MODIFICA';
